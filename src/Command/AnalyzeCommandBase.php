@@ -2,18 +2,56 @@
 
 declare(strict_types=1);
 
-namespace Drupal\analyze\Drush\Commands;
+namespace Drupal\analyze\Command;
 
-use Drush\Commands\DrushCommands;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Output\ConsoleOutputInterface;
+use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Yaml\Yaml;
 
 /**
- * Shared base class for Analyze Drush commands.
+ * Shared base class for the Analyze console commands.
  *
- * Provides common utilities following the cross-project pattern
- * established by dxt:*, dxb:*, and rl:* command namespaces.
+ * The commands run in Drupal's own console (vendor/bin/dr, Drupal 11.4+) and,
+ * through the thin subclasses in src/Drush/Commands, in Drush 12 and 13.
  */
-abstract class AnalyzeCommandsBase extends DrushCommands {
+abstract class AnalyzeCommandBase extends Command {
+
+  /**
+   * Writes a log line to the error output, as Drush's logger does.
+   *
+   * Keeping log lines off standard output leaves YAML output parseable.
+   *
+   * @param \Symfony\Component\Console\Output\OutputInterface $output
+   *   The command output.
+   * @param string $level
+   *   The level label, such as notice, success, warning or error.
+   * @param string $message
+   *   The message, with @placeholders.
+   * @param array<string, string|int> $args
+   *   Placeholder replacements.
+   */
+  protected function log(OutputInterface $output, string $level, string $message, array $args = []): void {
+    $stderr = $output instanceof ConsoleOutputInterface ? $output->getErrorOutput() : $output;
+    if ($level === 'error' || !$stderr->isQuiet()) {
+      $stderr->writeln(' [' . $level . '] ' . $this->format($message, $args));
+    }
+  }
+
+  /**
+   * Replaces @placeholders in a message, like Drush's dt().
+   *
+   * @param string $message
+   *   The message.
+   * @param array<string, string|int> $args
+   *   Placeholder replacements.
+   *
+   * @return string
+   *   The message with placeholders replaced.
+   */
+  protected function format(string $message, array $args = []): string {
+    return strtr($message, array_map('strval', $args));
+  }
 
   /**
    * Switch to the admin user for elevated operations.

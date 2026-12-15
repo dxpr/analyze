@@ -200,6 +200,10 @@ working example.
 All Analyze batch operations are available via Drush for AI
 agent and CLI workflows.
 
+On Drupal 12 use Drupal's own console instead, because Drush 15 does not
+load the commands of modules. The commands, aliases and options are the
+same: `vendor/bin/dr analyze:batch --list`.
+
 **Quick start:**
 
 ```bash
