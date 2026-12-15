@@ -54,7 +54,8 @@ function analyze_requirements(string $phase): array {
         $requirements['analyze_skill_files'] = [
           'title' => t('Analyze AI Skill Files'),
           'description' => t('The installed AI skill files are outdated. Run <code>drush analyze:setup-ai</code> to update.'),
-          'severity' => (enum_exists(RequirementSeverity::class) ? RequirementSeverity::Warning : REQUIREMENT_WARNING),
+          // The integer is REQUIREMENT_WARNING, which Drupal 12 removed.
+          'severity' => (enum_exists(RequirementSeverity::class) ? RequirementSeverity::Warning : 1),
         ];
         break;
       }
