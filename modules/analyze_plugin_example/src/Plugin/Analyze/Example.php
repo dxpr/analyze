@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\analyze_plugin_example\Plugin\Analyze;
 
+use Drupal\analyze\Attribute\Analyze;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Url;
 use Drupal\analyze\AnalyzePluginBase;
@@ -22,6 +24,11 @@ use Drupal\analyze\AnalyzePluginBase;
  * report URL for every enabled plugin that does not override the base
  * Plugin's getFullReportUrl() method.
  */
+#[Analyze(
+  id: "example",
+  label: new TranslatableMarkup("Example Entity Reports"),
+  description: new TranslatableMarkup("Provides an example plugin implementation for Analyzer."),
+)]
 final class Example extends AnalyzePluginBase {
 
   /**
