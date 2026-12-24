@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\analyze_basic_content_info\Plugin\Analyze;
 
+use Drupal\analyze\Attribute\Analyze;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Language\LanguageManagerInterface;
@@ -24,6 +26,11 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *   description = @Translation("Provides basic statistics about content for Analyzer.")
  * )
  */
+#[Analyze(
+  id: "content_info",
+  label: new TranslatableMarkup("Basic Content Info"),
+  description: new TranslatableMarkup("Provides basic statistics about content for Analyzer."),
+)]
 final class ContentInfo extends AnalyzePluginBase {
 
   /**

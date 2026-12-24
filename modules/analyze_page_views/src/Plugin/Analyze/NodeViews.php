@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\analyze_page_views\Plugin\Analyze;
 
+use Drupal\analyze\Attribute\Analyze;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\Core\Url;
@@ -22,6 +24,11 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *   description = @Translation("Provides details from the Statistics module about nodes for Analyzer.")
  * )
  */
+#[Analyze(
+  id: "node_views",
+  label: new TranslatableMarkup("Node Page Views Reports"),
+  description: new TranslatableMarkup("Provides details from the Statistics module about nodes for Analyzer."),
+)]
 final class NodeViews extends AnalyzePluginBase {
 
   /**

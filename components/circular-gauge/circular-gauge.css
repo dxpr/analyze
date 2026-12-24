@@ -14,7 +14,7 @@
 }
 
 .analyze-circular-gauge__track {
-  stroke: var(--gin-border-color, #d4d4d8);
+  stroke: var(--gin-border-color, var(--admin-color-border, #d4d4d8));
 }
 
 .analyze-circular-gauge__fill {
@@ -22,15 +22,15 @@
 }
 
 .analyze-circular-gauge--good .analyze-circular-gauge__fill {
-  stroke: var(--gin-color-green, #058260);
+  stroke: var(--gin-color-green, var(--admin-color-success, #058260));
 }
 
 .analyze-circular-gauge--fair .analyze-circular-gauge__fill {
-  stroke: var(--gin-color-warning, #d8b234);
+  stroke: var(--gin-color-warning, var(--admin-color-warning, #d8b234));
 }
 
 .analyze-circular-gauge--poor .analyze-circular-gauge__fill {
-  stroke: var(--gin-color-danger, #cc3d3d);
+  stroke: var(--gin-color-danger, var(--admin-color-error, #cc3d3d));
 }
 
 .analyze-circular-gauge__center {
@@ -49,19 +49,19 @@
 }
 
 .analyze-circular-gauge--good .analyze-circular-gauge__value {
-  color: var(--gin-color-green, #058260);
+  color: var(--gin-color-green, var(--admin-color-success, #058260));
 }
 
 .analyze-circular-gauge--fair .analyze-circular-gauge__value {
-  color: var(--gin-color-warning, #d8b234);
+  color: var(--gin-color-warning, var(--admin-color-warning, #d8b234));
 }
 
 .analyze-circular-gauge--poor .analyze-circular-gauge__value {
-  color: var(--gin-color-danger, #cc3d3d);
+  color: var(--gin-color-danger, var(--admin-color-error, #cc3d3d));
 }
 
 .analyze-circular-gauge__label {
-  color: var(--gin-color-text-light, #545560);
+  color: var(--gin-color-text-light, var(--admin-color-text-soft, #545560));
   margin-top: 0.25em;
   text-transform: uppercase;
   letter-spacing: 0.04em;

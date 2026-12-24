@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\analyze_google_analytics\Plugin\Analyze;
 
+use Drupal\analyze\Attribute\Analyze;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -25,6 +27,11 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *   Analyzer.")
  * )
  */
+#[Analyze(
+  id: "analytics",
+  label: new TranslatableMarkup("Google Analytics Entity Reports"),
+  description: new TranslatableMarkup("Provides data from Google Analytics for Analyzer."),
+)]
 final class GoogleAnalytics extends AnalyzePluginBase {
 
   /**

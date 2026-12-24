@@ -2,16 +2,25 @@
 
 declare(strict_types=1);
 
-namespace Drupal\analyze\Drush\Commands;
+namespace Drupal\analyze\Command;
 
 use Drupal\Core\Extension\ModuleExtensionList;
-use Drush\Attributes as CLI;
-use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Input\InputOption;
+use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Drush commands for AI skill file management.
+ * Installs the Analyze AI skill files.
  */
-final class AnalyzeSetupCommands extends AnalyzeCommandsBase {
+#[AsCommand(
+  name: 'analyze:setup-ai',
+  description: '[YAML] Install Analyze AI skill files for Claude Code and other agents.',
+  aliases: ['analyze-sa'],
+)]
+class AnalyzeSetupAiCommand extends AnalyzeCommandBase {
 
   /**
    * Skill files to install, relative to module root.
@@ -24,7 +33,14 @@ final class AnalyzeSetupCommands extends AnalyzeCommandsBase {
     '.agents/skills/analyze/agents/openai.yaml',
   ];
 
+  /**
+   * Constructs an AnalyzeSetupAiCommand object.
+   *
+   * @param \Drupal\Core\Extension\ModuleExtensionList $moduleExtensionList
+   *   The module extension list.
+   */
   public function __construct(
+    #[Autowire(service: 'extension.list.module')]
     protected readonly ModuleExtensionList $moduleExtensionList,
   ) {
     parent::__construct();
@@ -33,33 +49,25 @@ final class AnalyzeSetupCommands extends AnalyzeCommandsBase {
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container): static {
-    return new static(
-      $container->get('extension.list.module'),
-    );
+  protected function configure(): void {
+    $this
+      ->addOption('host', NULL, InputOption::VALUE_REQUIRED, 'Target: claude, agents, or all (default: all)', 'all')
+      ->addOption('check', NULL, InputOption::VALUE_NONE, 'Check if installed files are up to date (no changes made)')
+      ->addUsage('')
+      ->addUsage('--check')
+      ->addUsage('--host=claude')
+      ->addUsage('--host=agents');
   }
 
   /**
-   * Install AI skill files to the project root.
+   * {@inheritdoc}
    */
-  #[CLI\Command(name: 'analyze:setup-ai', aliases: ['analyze-sa'])]
-  #[CLI\Help(description: '[YAML] Install Analyze AI skill files for Claude Code and other agents.')]
-  #[CLI\Option(name: 'host', description: 'Target: claude, agents, or all (default: all)')]
-  #[CLI\Option(name: 'check', description: 'Check if installed files are up to date (no changes made)')]
-  #[CLI\Usage(name: 'drush analyze:setup-ai', description: 'Install for all AI tools')]
-  #[CLI\Usage(name: 'drush analyze:setup-ai --check', description: 'Check if skill files are up to date')]
-  #[CLI\Usage(name: 'drush analyze-sa --host=claude', description: 'Install for Claude Code only')]
-  #[CLI\Usage(name: 'drush analyze-sa --host=agents', description: 'Install for Codex/Gemini/Copilot/Cursor')]
-  public function setupAi(
-    array $options = [
-      'host' => 'all',
-      'check' => FALSE,
-    ],
-  ): string {
-    $host = $options['host'];
+  protected function execute(InputInterface $input, OutputInterface $output): int {
+    $host = (string) $input->getOption('host');
 
     if (!in_array($host, ['all', 'claude', 'agents'], TRUE)) {
-      return $this->error('Invalid --host value. Use: claude, agents, or all');
+      $output->write($this->error('Invalid --host value. Use: claude, agents, or all'));
+      return Command::SUCCESS;
     }
 
     $modulePath = $this->moduleExtensionList->getPath('analyze');
@@ -67,16 +75,19 @@ final class AnalyzeSetupCommands extends AnalyzeCommandsBase {
     $projectRoot = $this->getProjectRoot();
 
     if (!$projectRoot) {
-      return $this->error('Could not locate project root (no composer.json found)');
+      $output->write($this->error('Could not locate project root (no composer.json found)'));
+      return Command::SUCCESS;
     }
 
     $files = $this->filterFilesByHost($host);
 
-    if ($options['check']) {
-      return $this->checkFiles($moduleRoot, $projectRoot, $files);
+    if ($input->getOption('check')) {
+      $output->write($this->checkFiles($moduleRoot, $projectRoot, $files));
+      return Command::SUCCESS;
     }
 
-    return $this->installFiles($moduleRoot, $projectRoot, $files);
+    $output->write($this->installFiles($moduleRoot, $projectRoot, $files));
+    return Command::SUCCESS;
   }
 
   /**
@@ -151,7 +162,7 @@ final class AnalyzeSetupCommands extends AnalyzeCommandsBase {
 
     return $this->yaml([
       'success' => FALSE,
-      'message' => 'Skill files need updating. Run: drush analyze:setup-ai',
+      'message' => 'Skill files need updating. Run: drush analyze:setup-ai (vendor/bin/dr analyze:setup-ai on Drupal 12)',
       'files' => $statuses,
     ]);
   }
