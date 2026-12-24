@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Drupal\analyze\Drush\Commands;
 
 use Drupal\analyze\Command\AnalyzeBatchCommand as BaseCommand;
-use Drush\Commands\AutowireTrait;
+use Drupal\Core\DependencyInjection\AutowireTrait;
 use Symfony\Component\Console\Attribute\AsCommand;
 
 /**
