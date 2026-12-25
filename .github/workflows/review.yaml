@@ -8,7 +8,7 @@ jobs:
     runs-on: ubicloud-standard-4
     timeout-minutes: 60
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
 
     - name: Lint Drupal
       run: |
@@ -17,7 +17,7 @@ jobs:
   drupal-check:
     runs-on: ubicloud-standard-4
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
 
     - name: Drupal Deprecations and Analysis Check
       run: |
@@ -29,7 +29,7 @@ jobs:
     runs-on: ubicloud-standard-4
     timeout-minutes: 15
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
 
     - name: Run Drush E2E tests
       run: |
